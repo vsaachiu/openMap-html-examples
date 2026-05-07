@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hong Kong 18 Districts Map</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        /* Make the map take up the full screen */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
+        }
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+        /* Custom styling for the tooltip labels */
+        .district-label {
+            font-weight: bold;
+            font-size: 13px;
+            color: #222;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #999;
+            border-radius: 4px;
+            text-align: center;
+            padding: 4px 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // 1. Initialize the map and set its view roughly to the center of Hong Kong
+        var map = L.map('map').setView([22.35, 114.15], 11);
+
+        // 2. Add OpenStreetMap as the base layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 18,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // 3. Fetch GeoJSON data and district colours
+        Promise.all([
+            fetch('hksar_18_district_boundary.json').then(response => response.json()),
+            fetch('colour.json').then(response => response.json())
+        ])
+            .then(([data, colourData]) => {
+                var districtColours = colourData.districtColours || {};
+                var defaultFillColor = '#a6cee3';
+                
+                // 4. Create a GeoJSON layer and add it to the map
+                L.geoJSON(data, {
+                    // Style the district polygons
+                    style: function (feature) {
+                        var districtName = feature.properties.District;
+                        var districtFill = districtColours[districtName] || defaultFillColor;
+
+                        return {
+                            color: '#1f78b4',       // Border color
+                            weight: 2,              // Border thickness
+                            opacity: 0.8,           // Border opacity
+                            fillColor: districtFill, // Fill color from colour.json
+                            fillOpacity: 0.4        // Fill opacity
+                        };
+                    },
+                    
+                    // Bind labels and popups to each feature
+                    onEachFeature: function (feature, layer) {
+                        // Extract properties from your JSON file
+                        var districtEng = feature.properties.District;
+                        var districtChi = feature.properties["地區"];
+                        var districtCode = feature.properties["地區號碼"];
+
+                        // Bind a Hover Tooltip (Label)
+                        var tooltipContent = districtEng + '<br>' + districtChi;
+                        layer.bindTooltip(tooltipContent, {
+                            permanent: false,      // Set to 'true' if you want labels visible without hovering
+                            direction: 'center',
+                            className: 'district-label'
+                        });
+
+                        // Bind a Click Popup (More details)
+                        var popupContent = `
+                            <h3 style="margin:0 0 5px 0;">${districtEng}</h3>
+                            <strong style="font-size:14px;">${districtChi}</strong><br>
+                            District Code: ${districtCode}
+                        `;
+                        layer.bindPopup(popupContent);
+                        
+                        // Highlight the polygon on hover
+                        layer.on({
+                            mouseover: function(e) {
+                                var layer = e.target;
+                                layer.setStyle({
+                                    fillOpacity: 0.7,
+                                    weight: 3
+                                });
+                            },
+                            mouseout: function(e) {
+                                // Reset to default style when mouse leaves
+                                layer.setStyle({
+                                    fillOpacity: 0.4,
+                                    weight: 2
+                                });
+                            }
+                        });
+                    }
+                }).addTo(map);
+            })
+            .catch(error => {
+                console.error('Error loading the GeoJSON file:', error);
+                alert("Failed to load map data. Make sure you are running this through a local web server (see instructions).");
+            });
+    </script>
+</body>
+</html>

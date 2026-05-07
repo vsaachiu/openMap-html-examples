@@ -1,0 +1,22 @@
+{
+	"districtColours": {
+		"Central & Western": "#e6194b",
+		"Eastern": "#3cb44b",
+		"Islands": "#ffe119",
+		"Kowloon City": "#4363d8",
+		"Kwai Tsing": "#f58231",
+		"Kwun Tong": "#911eb4",
+		"North": "#46f0f0",
+		"Sai Kung": "#f032e6",
+		"Sha Tin": "#bcf60c",
+		"Sham Shui Po": "#fabebe",
+		"Southern": "#008080",
+		"Tai Po": "#e6beff",
+		"Tsuen Wan": "#9a6324",
+		"Tuen Mun": "#fffac8",
+		"Wan Chai": "#800000",
+		"Wong Tai Sin": "#aaffc3",
+		"Yau Tsim Mong": "#808000",
+		"Yuen Long": "#000075"
+	}
+}
